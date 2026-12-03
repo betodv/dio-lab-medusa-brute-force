@@ -2,75 +2,55 @@
 
 ## Sobre o projeto
 
-Este projeto foi desenvolvido como parte de um desafio prático da [Digital Innovation One (DIO)](https://www.dio.me/), com o objetivo de estudar técnicas de ataques de força bruta e compreender a importância das medidas de proteção contra tentativas de acesso não autorizado.
+Este repositório documenta as atividades práticas realizadas durante o desafio de cibersegurança da DIO, utilizando Kali Linux, Medusa e máquinas virtuais vulneráveis para estudar técnicas de autenticação, criação de wordlists, enumeração de serviços e testes controlados de segurança.
 
-Os experimentos foram realizados em um ambiente virtualizado e controlado, utilizando Kali Linux, Metasploitable 2 e DVWA, com o auxílio de ferramentas de segurança, especialmente o Medusa.
+O laboratório foi desenvolvido em ambiente virtual, com o objetivo de compreender como funcionam ataques de força bruta e como credenciais fracas podem comprometer serviços.
 
 ## Objetivos
 
-- Compreender o funcionamento dos ataques de força bruta.
-- Conhecer e utilizar a ferramenta Medusa.
-- Realizar testes controlados em serviços FTP, SMB e aplicações web.
-- Compreender o processo de enumeração de usuários.
-- Identificar vulnerabilidades relacionadas à autenticação.
-- Conhecer medidas de prevenção contra ataques de tentativa de senhas.
+- Conhecer e utilizar o Nmap para identificar serviços disponíveis.
+- Criar listas de usuários e senhas (*wordlists*).
+- Utilizar o Medusa para testar autenticações.
+- Realizar testes de autenticação FTP.
+- Conhecer a aplicação DVWA.
+- Realizar enumeração de informações por meio do serviço SMB.
+- Compreender técnicas de força bruta e Password Spraying.
+- Verificar compartilhamentos SMB com o Smbclient.
+- Identificar riscos relacionados a configurações inadequadas de segurança.
 
 ## Ambiente utilizado
 
 | Componente | Descrição |
 |---|---|
-| VirtualBox | Software de virtualização |
-| Kali Linux | Sistema operacional utilizado nos testes |
-| Metasploitable 2 | Máquina virtual vulnerável para laboratório |
-| DVWA | Aplicação web intencionalmente vulnerável |
-| Medusa | Ferramenta para testes de autenticação |
-| Nmap | Ferramenta para descoberta de hosts e serviços |
+| Sistema operacional | Kali Linux |
+| Máquina vulnerável | Metasploitable 2 |
+| Ferramenta de reconhecimento | Nmap |
+| Ferramenta de enumeração | Enum4linux |
+| Ferramenta de testes de autenticação | Medusa |
+| Cliente SMB | Smbclient |
+| Aplicação web vulnerável | DVWA |
+| Virtualização | Oracle VirtualBox |
+| IP da máquina vulnerável | `192.168.56.101` |
 
-### Topologia do laboratório
+---
 
-O ambiente foi configurado com máquinas virtuais no VirtualBox, utilizando uma rede isolada para a realização dos experimentos.
+## 1. Alcançando a máquina vulnerável no Metasploitable 2
 
-- Máquina atacante: Kali Linux.
-- Máquina alvo: Metasploitable 2.
-- Aplicação web vulnerável: DVWA.
+Nesta etapa, foi realizado o reconhecimento inicial da máquina vulnerável utilizando o Nmap e, em seguida, foi iniciada uma conexão com o serviço FTP.
 
-## Conceitos estudados
+### 1.1. Identificação de serviços com Nmap
 
-### 1. Ataque de força bruta (Brute Force)
-
-É uma técnica utilizada para tentar descobrir credenciais por meio de diversas combinações de senhas até encontrar uma combinação válida.
-
-Esse tipo de ataque pode explorar senhas fracas, previsíveis ou reutilizadas.
-
-### 2. Password Spraying
-
-Consiste em testar uma ou poucas senhas comuns contra diferentes contas de usuários, em vez de testar muitas senhas em uma única conta.
-
-Essa técnica busca evitar mecanismos de bloqueio que monitoram repetidas tentativas contra um único usuário.
-
-### 3. Wordlists
-
-São listas de palavras ou senhas utilizadas em testes de autenticação. Podem conter senhas comuns, combinações simples e outras possibilidades utilizadas para avaliar a resistência das credenciais.
-
-### 4. Medusa
-
-O Medusa é uma ferramenta de código aberto utilizada para testes de autenticação em diferentes serviços de rede. Permite automatizar tentativas de autenticação e avaliar a resistência de credenciais em ambientes controlados.
-
-## Experimentos realizados
-
-### 1. Alcançando a máquina vulnerável – Metasploitable 2
-
-Nesta etapa, foi realizado o reconhecimento inicial da máquina Metasploitable 2, utilizando o Kali Linux como máquina de análise.
-
-**Identificação dos serviços com Nmap**
-
-Foi utilizado o Nmap para verificar portas específicas e identificar as versões dos serviços em execução.
-
-**Comando utilizado:**
+Comando utilizado:
 
 ```bash
 nmap -sV -p 21,22,80,445,139 192.168.56.101
 ```
+
+**Parâmetros utilizados:**
+
+- `-sV`: identifica as versões dos serviços encontrados.
+- `-p`: especifica as portas que serão verificadas.
+- `192.168.56.101`: endereço IP da máquina vulnerável.
 
 Portas verificadas:
 
@@ -82,32 +62,31 @@ Portas verificadas:
 | 139 | NetBIOS/SMB |
 | 445 | SMB |
 
-**Teste de conexão FTP**
+### 1.2. Conexão com o serviço FTP
 
-Após o reconhecimento inicial, foi realizada uma tentativa de conexão com o serviço FTP.
+Comando utilizado:
 
 ```bash
 ftp 192.168.56.101
 ```
 
-O objetivo foi verificar a disponibilidade do serviço e estabelecer uma conexão com a máquina alvo.
+O comando inicia uma conexão com o serviço FTP disponibilizado pela máquina Metasploitable 2.
 
-**Evidências:**
+---
 
-- `images/01-nmap-servicos.png`
-- `images/02-conexao-ftp.png`
+## 2. Criando arquivos de usuários e senhas comuns
 
-### 2. Criando arquivos de usuários e senhas comuns
+Nesta etapa, foram criados dois arquivos de texto contendo nomes de usuários e senhas comuns. Esses arquivos foram utilizados como listas de referência para os testes de autenticação com o Medusa.
 
-Nesta etapa, foram criados dois arquivos de texto contendo usuários e senhas comuns, que seriam utilizados pelo Medusa durante o teste de força bruta no serviço FTP.
+### 2.1. Criando a lista de usuários
 
-**Criação do arquivo de usuários:**
+Comando utilizado:
 
 ```bash
 echo -e "user\nmsfadmin\nadmin\nroot" > users.txt
 ```
 
-O arquivo `users.txt` contém os seguintes usuários:
+Conteúdo do arquivo `users.txt`:
 
 ```text
 user
@@ -116,13 +95,15 @@ admin
 root
 ```
 
-**Criação do arquivo de senhas:**
+### 2.2. Criando a lista de senhas
+
+Comando utilizado:
 
 ```bash
 echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
 ```
 
-O arquivo `pass.txt` contém as seguintes senhas:
+Conteúdo do arquivo `pass.txt`:
 
 ```text
 123456
@@ -131,131 +112,357 @@ qwerty
 msfadmin
 ```
 
-### 3. Executando o ataque de força bruta com Medusa
+### 2.3. Teste de autenticação FTP com Medusa
 
-Com os arquivos de usuários e senhas preparados, foi utilizado o Medusa para realizar tentativas automatizadas de autenticação no serviço FTP da máquina Metasploitable 2.
-
-**Comando utilizado:**
+Comando utilizado:
 
 ```bash
 medusa -h 192.168.56.101 -U users.txt -P pass.txt -M ftp -t 6
 ```
 
-Descrição dos parâmetros:
+**Explicação dos parâmetros:**
 
 | Parâmetro | Função |
 |---|---|
-| `-h` | Define o endereço IP da máquina alvo |
-| `-U` | Especifica o arquivo com a lista de usuários |
-| `-P` | Especifica o arquivo com a lista de senhas |
-| `-M ftp` | Define o módulo FTP |
-| `-t 6` | Define até 6 processos/threads de execução |
+| `-h` | Define o endereço IP do alvo. |
+| `-U` | Informa o arquivo contendo os nomes de usuários. |
+| `-P` | Informa o arquivo contendo as senhas. |
+| `-M ftp` | Seleciona o módulo FTP. |
+| `-t 6` | Define a quantidade de threads utilizadas. |
 
-**Validação da autenticação**
+O Medusa foi utilizado para testar combinações de usuários e senhas contra o serviço FTP da máquina vulnerável.
 
-Após a execução do Medusa, foi realizada uma conexão manual com o serviço FTP para verificar o acesso.
+### 2.4. Validação do acesso FTP
+
+Após o teste com o Medusa, foi realizada uma conexão manual para validar o acesso.
+
+Comando:
 
 ```bash
 ftp 192.168.56.101
 ```
 
-**Resultado obtido:**
+Credencial identificada:
+
+```text
+Usuário: msfadmin
+```
+
+Trecho do resultado apresentado no terminal:
 
 ```text
 Connected to 192.168.56.101.
 220 (vsFTPd 2.3.4)
-Name: msfadmin
+Name (192.168.56.101:beto): msfadmin
 331 Please specify the password.
+Password:
 230 Login successful.
 Remote system type is UNIX.
 Using binary mode to transfer files.
 ftp>
 ```
 
-O retorno `230 Login successful` confirmou que a autenticação foi realizada com sucesso utilizando o usuário `msfadmin`.
+**Resultado:** a mensagem `230 Login successful` confirmou que a autenticação FTP foi realizada com sucesso.
 
-**Conclusão do experimento:**
+---
 
-O teste demonstrou que a utilização de credenciais fracas e previsíveis pode permitir o acesso não autorizado a serviços de rede. A automação das tentativas por meio do Medusa facilitou a identificação de uma combinação válida de autenticação.
+## 3. Criação de Wordlists
 
-**Evidências:**
+Nesta aula, foi apresentada novamente a criação de wordlists, arquivos de texto que armazenam listas de nomes de usuários e senhas utilizadas em testes de autenticação.
 
-- `images/03-wordlists.png`
-- `images/04-medusa-ftp.png`
-- `images/05-validacao-ftp.png`
+### 3.1. Criando a lista de usuários
 
-### 4. Teste de autenticação no DVWA
-
-**Objetivo:** compreender como aplicações web podem ser vulneráveis a tentativas automatizadas de autenticação.
-
-**Ambiente:** Kali Linux e DVWA.
-
-**Procedimento:**
-
-1. Acesso à aplicação DVWA.
-2. Configuração do nível de segurança utilizado no laboratório.
-3. Identificação do formulário de autenticação.
-4. Preparação das credenciais de teste.
-5. Execução das tentativas automatizadas.
-6. Análise dos resultados obtidos.
-
-**Ferramenta e comando utilizados:**
+Comando utilizado:
 
 ```bash
-# A preencher conforme os procedimentos da aula.
+echo -e "users\nmsfadmin\nadmin\nroot" > users.txt
 ```
 
-**Resultado observado:**
+Conteúdo do arquivo `users.txt`:
 
-A preencher após a documentação do experimento.
+```text
+users
+msfadmin
+admin
+root
+```
 
-### 5. Password Spraying em SMB
+### 3.2. Criando a lista de senhas
 
-**Objetivo:** compreender como o password spraying pode ser utilizado para testar a resistência das credenciais de diferentes usuários em um serviço SMB.
-
-**Ambiente:** Kali Linux e Metasploitable 2.
-
-**Procedimento:**
-
-1. Identificação do serviço SMB na máquina alvo.
-2. Enumeração dos usuários disponíveis.
-3. Preparação de uma lista de usuários e senhas de teste.
-4. Execução das tentativas controladas de autenticação.
-5. Análise dos resultados.
-
-**Comandos utilizados:**
+Comando utilizado:
 
 ```bash
-# A preencher conforme os procedimentos da aula.
+echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
 ```
 
-**Resultado observado:**
+Conteúdo do arquivo `pass.txt`:
 
-A preencher após a documentação do experimento.
+```text
+123456
+password
+qwerty
+msfadmin
+```
 
-## Medidas de prevenção e mitigação
+### 3.3. Entendendo os comandos
 
-Os experimentos demonstram a importância de implementar mecanismos de proteção contra tentativas indevidas de autenticação.
+- `echo -e`: exibe o texto interpretando sequências de escape, como `\n`.
+- `\n`: representa uma quebra de linha.
+- `>`: redireciona o conteúdo para um arquivo, criando-o caso não exista ou sobrescrevendo seu conteúdo caso já exista.
+- `users.txt`: arquivo que armazena os nomes de usuários.
+- `pass.txt`: arquivo que armazena as senhas.
 
-Entre as principais medidas estão:
+**Observação:** nesta aula, o primeiro item da lista de usuários foi escrito como `users`, diferentemente da etapa anterior, em que foi utilizado `user`. Como os comandos usam `>`, o conteúdo anterior dos arquivos é substituído pelo novo conteúdo.
+
+---
+
+## 4. Introdução ao DVWA – Damn Vulnerable Web Application
+
+Nesta etapa, foi apresentada a aplicação DVWA, uma aplicação web intencionalmente vulnerável, desenvolvida para fins educacionais e para a prática de testes de segurança.
+
+### 4.1. Acessando o DVWA
+
+O acesso foi realizado pelo navegador Firefox no Kali Linux, utilizando o seguinte endereço:
+
+```text
+http://192.168.56.101/dvwa/login.php
+```
+
+A aula apresentou a interface de login e explicou o propósito do DVWA no aprendizado de segurança de aplicações web.
+
+**Observação:** nesta etapa foi realizada apenas a apresentação da aplicação. O teste automatizado de força bruta no formulário de login ainda não havia sido documentado como executado.
+
+---
+
+## 5. Utilizando o Medusa para simular combinações de acesso
+
+Nesta aula, foi apresentado o uso do Medusa para simular tentativas de autenticação no formulário de login web do DVWA, utilizando as wordlists de usuários e senhas criadas anteriormente.
+
+### 5.1. Comando utilizado
+
+```bash
+medusa -h 192.168.56.101 -U users.txt -P pass.txt -M http \
+-m PAGE:'/dvwa/login.php' \
+-m FORM:'username=^USER^&password=^PASS^&Login=Login' \
+-m 'FAIL=Login failed' -t 6
+```
+
+### 5.2. Explicação dos parâmetros
+
+| Parâmetro | Função |
+|---|---|
+| `-h 192.168.56.101` | Define o endereço IP da máquina alvo. |
+| `-U users.txt` | Informa a lista de usuários. |
+| `-P pass.txt` | Informa a lista de senhas. |
+| `-M http` | Seleciona o módulo HTTP. |
+| `-m PAGE:` | Informa o caminho da página de login. |
+| `-m FORM:` | Define os campos enviados pelo formulário. |
+| `-m 'FAIL=...'` | Define a mensagem que identifica uma tentativa de login malsucedida. |
+| `-t 6` | Define a quantidade de threads utilizadas. |
+
+### 5.3. Entendendo os campos do formulário
+
+O formulário de login do DVWA utiliza os seguintes campos:
+
+| Campo | Função |
+|---|---|
+| `username` | Campo destinado ao nome do usuário. |
+| `password` | Campo destinado à senha. |
+| `Login` | Campo associado ao envio do formulário. |
+
+Os marcadores `^USER^` e `^PASS^` representam os valores de usuário e senha que serão substituídos pelas entradas das wordlists durante os testes.
+
+### 5.4. Resultado do teste
+
+O resultado da execução do comando ainda não foi documentado.
+
+---
+
+## 6. Ataque em cadeia: enumeração SMB e Password Spraying
+
+Nesta etapa, foi apresentada a simulação de um cenário corporativo mal configurado, utilizando a enumeração SMB para coletar informações da máquina vulnerável.
+
+A enumeração é uma etapa importante do reconhecimento, pois pode revelar informações sobre usuários, grupos e compartilhamentos disponíveis no serviço SMB.
+
+### 6.1. Enumeração SMB com Enum4linux
+
+Comando utilizado:
+
+```bash
+enum4linux -a 192.168.56.101 | tee enum4_output.txt
+```
+
+**Explicação dos parâmetros:**
+
+| Parâmetro | Função |
+|---|---|
+| `enum4linux` | Ferramenta utilizada para enumerar informações de servidores SMB. |
+| `-a` | Executa um conjunto amplo de verificações de enumeração. |
+| `192.168.56.101` | Endereço IP da máquina vulnerável. |
+| `\|` | Encaminha a saída do comando para outro programa. |
+| `tee enum4_output.txt` | Exibe o resultado no terminal e salva uma cópia no arquivo. |
+
+### 6.2. Consultando o resultado da enumeração
+
+Comando utilizado:
+
+```bash
+less enum4_output.txt
+```
+
+O comando `less` permite visualizar o conteúdo do arquivo gerado pela enumeração, facilitando a análise das informações coletadas.
+
+### 6.3. Resultado da enumeração
+
+A análise das informações retornadas pelo Enum4linux não foi documentada nesta versão.
+
+### 6.4. Criação de lista de usuários para SMB
+
+Nesta etapa, foi criada uma lista específica de usuários para os testes de autenticação SMB.
+
+Comando utilizado:
+
+```bash
+echo -e "user\nmsfadmin\nservice" > smb_users.txt
+```
+
+Conteúdo do arquivo `smb_users.txt`:
+
+```text
+user
+msfadmin
+service
+```
+
+### 6.5. Criação de lista de senhas para Password Spraying
+
+Comando utilizado:
+
+```bash
+echo -e "password\n123456\nWelcome123\nmsfadmin" > senhas_spray.txt
+```
+
+Conteúdo do arquivo `senhas_spray.txt`:
+
+```text
+password
+123456
+Welcome123
+msfadmin
+```
+
+### 6.6. Teste de autenticação SMB com Medusa
+
+Comando utilizado:
+
+```bash
+medusa -h 192.168.56.101 -U smb_users.txt -P senhas_spray.txt -M smbnt -t 2 -T 50
+```
+
+**Explicação dos parâmetros:**
+
+| Parâmetro | Função |
+|---|---|
+| `-h` | Define o endereço IP da máquina alvo. |
+| `-U smb_users.txt` | Informa o arquivo com os nomes de usuários. |
+| `-P senhas_spray.txt` | Informa o arquivo com as senhas utilizadas no teste. |
+| `-M smbnt` | Seleciona o módulo SMB/NTLM. |
+| `-t 2` | Define duas tarefas/threads simultâneas por host. |
+| `-T 50` | Define o limite de tarefas/threads simultâneas para o conjunto de hosts. |
+
+O comando foi utilizado para simular tentativas de autenticação no serviço SMB da máquina vulnerável, utilizando as listas de usuários e senhas criadas nesta etapa.
+
+### 6.7. Resultado do Password Spraying
+
+O resultado da execução do Medusa ainda não foi documentado.
+
+---
+
+## 7. Testando o acesso utilizando Smbclient
+
+Nesta aula, foi utilizado o Smbclient para consultar os compartilhamentos disponibilizados pelo serviço SMB da máquina Metasploitable 2.
+
+### 7.1. Comando utilizado
+
+```bash
+smbclient -L //192.168.56.101 -U msfadmin
+```
+
+**Explicação dos parâmetros:**
+
+| Parâmetro | Função |
+|---|---|
+| `smbclient` | Cliente de linha de comando utilizado para acessar serviços SMB. |
+| `-L` | Solicita a listagem dos compartilhamentos disponibilizados pelo servidor. |
+| `//192.168.56.101` | Endereço da máquina que disponibiliza o serviço SMB. |
+| `-U msfadmin` | Informa o usuário utilizado na autenticação. |
+
+O comando foi utilizado para verificar os compartilhamentos SMB disponibilizados pela máquina vulnerável, utilizando o usuário `msfadmin`.
+
+### 7.2. Resultado do teste
+
+A saída do comando ainda não foi documentada. Portanto, não foram especificados os compartilhamentos encontrados nem o resultado da autenticação.
+
+---
+
+## 8. Conceitos estudados
+
+### 8.1. Brute Force (Força Bruta)
+
+Técnica que consiste em testar diferentes combinações de credenciais até encontrar uma combinação válida.
+
+### 8.2. Wordlists
+
+Arquivos de texto que armazenam listas de usuários, senhas ou outras informações utilizadas em testes de segurança.
+
+### 8.3. Medusa
+
+Ferramenta utilizada para realizar testes de autenticação em diferentes serviços de rede, por meio de módulos específicos.
+
+### 8.4. Password Spraying
+
+Técnica que consiste em testar uma ou poucas senhas comuns contra vários usuários, em vez de testar muitas senhas para uma única conta.
+
+### 8.5. Enumeração SMB
+
+Processo de coleta de informações disponibilizadas por serviços SMB, como usuários, grupos e compartilhamentos, dependendo das permissões e configurações do servidor.
+
+### 8.6. Smbclient
+
+Ferramenta de linha de comando que permite interagir com serviços SMB, incluindo a consulta de compartilhamentos disponibilizados por um servidor.
+
+---
+
+## 9. Medidas de proteção
+
+Algumas medidas que ajudam a reduzir os riscos de ataques de força bruta:
 
 - Utilizar senhas fortes e exclusivas.
-- Implementar autenticação multifator (MFA).
-- Limitar a quantidade de tentativas de autenticação.
-- Aplicar bloqueios temporários após sucessivas tentativas inválidas.
-- Monitorar logs de autenticação e atividades suspeitas.
-- Desabilitar serviços desnecessários.
-- Restringir o acesso aos serviços por meio de regras de firewall.
-- Evitar a utilização de contas e senhas padrão.
-- Implementar políticas de segurança e atualização dos sistemas.
+- Evitar senhas comuns ou previsíveis.
+- Implementar bloqueio temporário após várias tentativas de autenticação.
+- Utilizar autenticação multifator (MFA).
+- Monitorar tentativas de login suspeitas.
+- Limitar tentativas de autenticação por endereço IP ou conta.
+- Restringir o acesso aos compartilhamentos SMB.
+- Desabilitar acessos anônimos ou desnecessários.
+- Manter os serviços e sistemas atualizados.
 
-## Conclusão
+---
 
-A realização deste laboratório permitiu compreender, na prática, como funcionam os ataques de força bruta e password spraying, além de conhecer ferramentas utilizadas em auditorias de segurança, como o Medusa.
+## 10. Conclusão
 
-Os testes envolvendo FTP, aplicações web e SMB demonstraram a importância da proteção dos mecanismos de autenticação e da utilização de boas práticas de segurança.
+As atividades permitiram conhecer ferramentas utilizadas em testes de segurança, realizar o reconhecimento de serviços disponíveis em uma máquina vulnerável, criar wordlists e utilizar o Medusa para testar a autenticação FTP.
 
-O desafio também proporcionou contato prático com ambientes virtualizados, ferramentas de análise e técnicas utilizadas em testes de segurança da informação.
+Também foi apresentada a aplicação DVWA e iniciado o estudo de testes de autenticação em formulários web.
+
+Na etapa de enumeração SMB, foi utilizado o Enum4linux para coletar informações da máquina vulnerável. Em seguida, foram criadas listas específicas de usuários e senhas para simular tentativas de autenticação SMB com o Medusa.
+
+Por fim, foi utilizado o Smbclient para consultar os compartilhamentos SMB disponibilizados pela máquina vulnerável.
+
+O laboratório demonstra a importância de utilizar credenciais seguras e implementar mecanismos de proteção contra tentativas indevidas de autenticação.
+
+
+
 
 
 
